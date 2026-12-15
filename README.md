@@ -1,0 +1,98 @@
+# nano133 Unity starter
+
+A small Unity 6 web game that sells looks (cosmetics) for Nano (XNO) with the nano133 kit
+([`@nano133/nanoterra`](https://www.npmjs.com/package/@nano133/nanoterra)). It is the model for a Unity game, as the
+[nano133 Unreal starter](https://github.com/nano133-com/nano-unreal-starter) is for an Unreal game and the
+[nano133 game starter](https://github.com/nano133-com/nano-game-starter) is for a three.js game.
+
+The money goes straight from the player's wallet to the creator's address. No server holds a key. nano133 takes no cut.
+
+**What it is good for today:** a Unity 6000.7.0f1 project (URP, the Input System), built for the web on Windows from
+the command line. Another Unity version, and a build made in the editor's window, are not tested.
+
+**What went wrong while we built it, and each fix:** [`LEARNED.md`](LEARNED.md).
+
+## How it fits together
+
+In a web build the game is a canvas inside a web page. The nano133 kit is JavaScript, and it runs in that page, over
+the canvas. The game and the page tell each other a few facts, and no more.
+
+```
+the browser
+  the page (the project's own template: unity/Assets/WebGLTemplates/Nano)
+    the canvas            Unity: the game (WebAssembly, WebGL 2)
+    over the canvas       the kit: the Looks sheet, the pay sheet, the sign-in sheet   (web/src/client)
+    between them          one line each way   (the game's half: unity/Assets/Plugins/NanoPage; the page's half: the kit)
+
+Cloudflare
+  a Worker                serves the build from its own static files, with the headers that a browser needs
+                          the kit's shop, sign-in and admin on a database (D1)          (web/src/worker)
+```
+
+| Folder | What | For your own game |
+|---|---|---|
+| `unity/Assets/Plugins/NanoPage`, `unity/Assets/Scripts/NanoPage.cs` | The game's half of the bridge: a browser plugin (`.jslib`) and one C# class | Copy both into your project |
+| `unity/Assets/WebGLTemplates/Nano` | The game's page: a canvas as large as the window, and one fix that Unity 6000.7 needs (see `LEARNED.md`) | Copy the folder |
+| `unity/Assets/Editor/WebBuild.cs` | Makes the Web build from the command line | Copy it |
+| `unity/Assets/Scripts/StarterGame.cs` | The example game: a character on a small island. Tap to hop. | Read how it uses the bridge. Do not copy it. |
+| `web/` | The Cloudflare Worker, and the kit's shop over the game's page | Copy the folder; set its names |
+
+## The bridge: one line each way
+
+```csharp
+// The game: NanoPage makes itself when the game starts. Read the page's newest line when it changes:
+NanoPage.Changed += line => {
+    // "body=ff8a3d hat=cap hatcolor=1c6e4f sheet=0": NanoPage.Color, Word and Flag read one word each
+};
+
+// The game, when something happened:
+NanoPage.Tell("worn body=ff8a3d hat=cap hatcolor=1c6e4f sheet=0");
+```
+
+```ts
+// The page. Its half of the bridge is the kit's: import { tellGame, onGame } from "@nano133/nanoterra/unreal".
+// (The path names the first engine that it was made for. The contract is the same for Unity.)
+tellGame("body=ff8a3d hat=cap hatcolor=1c6e4f sheet=0");
+onGame("round", (w) => ({ result: Number(w.result) }), (round) => { /* show it */ });
+```
+
+Two rules keep this safe:
+
+1. **A line never decides money.** The page's line says what to show. Anyone can type it in the browser's console
+   (`window.nanoPage.set("...")`), so a look may never change a rule of the game, and the game never tells the
+   page that something is paid. The server alone decides what a player owns.
+2. **A line is short, plain text.** 255 characters to the game, 200 to the page, ASCII words with `key=value`. No
+   JSON, no code, and nothing from a player's hand goes into it.
+
+The game keeps running while a sheet is open (`Application.runInBackground`), and it stops its own clock while the
+line says `sheet=1`: a player who reads the shop loses nothing.
+
+## Build it
+
+On a computer with Unity 6000.7.0f1 and its Web Build Support (the [Unity CLI](https://unity.com) installs both:
+`unity install 6000.7.0f1 -m webgl`):
+
+```sh
+unity build <this folder>/unity --target WebGL --execute-method WebBuild.Run
+```
+
+The first build takes about 10 minutes, and a later one 5 to 6. The build is in `unity/Builds/Web`: about 10.6 MB,
+with Brotli applied. The log has one line `WEBBUILD result=Succeeded seconds=… bytes=…`.
+
+Then the web side (Node 22.12 or newer; any computer):
+
+```sh
+cd web
+npm install
+npm run game        # copies ../unity/Builds/Web into the site's files
+npm run check       # the type checks, the tests and the build
+npm run up          # the game on this computer: http://localhost:8787
+```
+
+[`web/README.md`](web/README.md) has the rest: a test player, how to put the game online, how to sell for real, the
+admin.
+
+## Licence
+
+MIT, for this repository's own files. Unity's engine, and the files that a Unity build writes, are Unity's: they are
+not in this repository.

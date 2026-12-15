@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>{{{ PRODUCT_NAME }}}</title>
+<!-- No icon file: an empty one, so the browser asks for none. -->
+<link rel="icon" href="data:,">
+<!-- The game's page. It holds the engine only: the game's server adds the shop's stylesheet and script to it as it
+     goes out (web/src/worker/game.ts), and a nonce on the two blocks below, so the page's policy can stay strict. -->
+<style>
+  html, body { margin: 0; height: 100%; background: #10141c; overflow: hidden; }
+  #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+  #load { position: fixed; inset: 0; display: grid; place-items: center; background: #10141c; color: #fff; font: 16px system-ui, sans-serif; }
+  #bar { width: min(60vw, 320px); height: 8px; border-radius: 4px; background: #2a3242; overflow: hidden; }
+  #fill { width: 0; height: 100%; background: #4a90e2; }
+</style>
+</head>
+<body>
+<canvas id="game" tabindex="-1"></canvas>
+<div id="load"><div id="bar"><div id="fill"></div></div></div>
+<script>
+  // Unity 6000.7.0f1 fault: its touch handler enters the game outside a JSPI "promising" call, then the game calls
+  // a suspending import, and the browser throws SuspendError on a tap (an iPhone showed Unity's error window on the
+  // first tap). Without these two functions Unity takes its own path for browsers that have no JSPI, which has no
+  // such fault. Remove this when Unity fixes the touch handler.
+  try { delete WebAssembly.promising; delete WebAssembly.Suspending; } catch (e) {}
+
+  const loader = document.createElement("script");
+  loader.src = "Build/{{{ LOADER_FILENAME }}}";
+  loader.onload = () => {
+    createUnityInstance(document.getElementById("game"), {
+      dataUrl: "Build/{{{ DATA_FILENAME }}}",
+      frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+      codeUrl: "Build/{{{ CODE_FILENAME }}}",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+      productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+      productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+    }, (progress) => { document.getElementById("fill").style.width = (100 * progress) + "%"; })
+      .then(() => { document.getElementById("load").remove(); document.documentElement.dataset.gameLoaded = "1"; })
+      .catch((error) => { document.getElementById("load").textContent = String(error); });
+  };
+  document.body.append(loader);
+</script>
+</body>
+</html>

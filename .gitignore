@@ -1,0 +1,9 @@
+node_modules
+.wrangler
+.dev.vars
+/unity/Library
+/unity/Temp
+/unity/Logs
+/unity/Builds
+/unity/obj
+/unity/UserSettings
