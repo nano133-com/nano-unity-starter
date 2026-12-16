@@ -4,7 +4,7 @@
 
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { readLine } from "@nano133/nanoterra/unreal";
+import { readLine } from "@nano133/nanoterra/engine";
 import { OUTFITS, stateLine } from "../src/shared/looks";
 import { GAME } from "../src/shared/game";
 import { adminContentSecurityPolicy, contentSecurityPolicy, headersFile, securityHeaders } from "../src/shared/security";
@@ -136,7 +136,7 @@ describe("the lines that the game tells the page", () => {
   it("go through the names that the game's half puts on the window (the kit's page half uses exactly these)", () => {
     const half = readFileSync("../unity/Assets/Plugins/NanoPage/NanoPage.jslib", "utf8");
     for (const name of ["window.nanoPage", '"nano-game"', '"nano-page"']) expect(half, name).toContain(name);
-    const kit = readFileSync("node_modules/@nano133/nanoterra/src/unreal/index.ts", "utf8");
+    const kit = readFileSync("node_modules/@nano133/nanoterra/src/engine/index.ts", "utf8");
     for (const name of ["nanoPage", '"nano-game"', '"nano-page"']) expect(kit, name).toContain(name);
   });
 });

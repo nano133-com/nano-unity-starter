@@ -13,9 +13,11 @@ import { mountShop, qrSvg } from "@nano133/nanoterra/shop/panel";
 import { GAME } from "../shared/game";
 import { FREE_LOOK, isOutfit, LOOKS, outfitById, stateLine, type Outfit } from "../shared/looks";
 import { get, post, type Config, type Me } from "./api";
-// The page's half of the bridge is the kit's. Its path says "unreal" (the first engine it was made for); the contract is
-// the same for Unity: window.nanoPage.set(line) to the game, a 'nano-game' event from it (the game's half: NanoPage.jslib).
-import { onWorn, tellGame, whenGameIsThere } from "@nano133/nanoterra/unreal";
+// The page's half of the bridge is the kit's: window.nanoPage.set(line) to the game, a 'nano-game' event from it (the
+// game's half: NanoPage.jslib). The same path serves an Unreal Engine game.
+import { unpackRecord, type LookRecord } from "@nano133/nanoterra/character/record";
+import { onBody, onWorn, tellGame, whenGameIsThere } from "@nano133/nanoterra/engine";
+import type { Body } from "./body";
 import { personCheck } from "./turnstile";
 
 const WORN_KEY = "worn.v1";
@@ -66,6 +68,48 @@ function wornLook(): Outfit {
 function showInGame() {
   const sheetOpen = shopOpen || signinOpen || !menu.hidden;
   tellGame(stateLine(wornLook(), sheetOpen));
+  showBody();
+}
+
+// ---- the body ----
+// With GAME.character "nanoterra" the player's body is the nano133 kit's character: the one that a player has on
+// Nanoterra (a record), or the kit's first body. The kit builds it in this page and the game draws it (body.ts,
+// NanoBody.cs). A look paints its shirt and gives it a hat. With "own" the game shows its own character.
+
+let body: Body | null = null;
+/** A character named in the address, in test mode (see recordFromAddress). */
+let demoRecord: LookRecord | null = null;
+/** What the body shows now, so that the same look is not built twice. */
+let bodyShows = "";
+
+/**
+ * The player's Nanoterra character: the one that Nanoterra sent when the player signed in from there (`/api/me`). The
+ * kit reads the two numbers with care (`unpackRecord`): anything that is not on its closed lists is no character.
+ */
+function playerRecord(): LookRecord | null {
+  const k = me.via === "nanoterra" ? me.record?.k : null;
+  return (Array.isArray(k) ? unpackRecord(k[0], k[1]) : null) ?? demoRecord;
+}
+
+function showBody() {
+  if (!body) return;
+  // A player's own Nanoterra character keeps its own shirt under the free look: a look that they chose paints over it.
+  const record = playerRecord();
+  const look = wornLook();
+  const shirt = record && look === FREE_LOOK ? null : (look.change.body ?? null);
+  const key = JSON.stringify([record, shirt]);
+  if (key === bodyShows) return;
+  if (body.set({ record, shirt })) bodyShows = key;
+}
+
+/**
+ * For a test or a demo, in test mode only: `#record=2359296,1642` in the address shows that Nanoterra character. The two
+ * numbers are the kit's packed record. The kit takes only whole numbers on its closed lists, so this can name a body and
+ * nothing else.
+ */
+function recordFromAddress(): LookRecord | null {
+  const m = /[#&]record=(\d{1,10}),(\d{1,10})(?:&|$)/.exec(location.hash);
+  return m ? unpackRecord(Number(m[1]), Number(m[2])) : null;
 }
 
 function wear(look: Outfit) {
@@ -194,8 +238,24 @@ document.addEventListener("keydown", (e) => {
 // The newest "worn" line is on <html data-game-worn> (the kit writes it there): a test reads what the game shows.
 
 onWorn(() => {});
-// The game runs its first frame: show the keys (style.css).
-whenGameIsThere(() => void (document.documentElement.dataset.gameThere = "1"));
+// The newest "body" line is on <html data-game-body> the same way: the game took or refused a body.
+onBody(() => {});
+// The game runs its first frame: show the keys (style.css), and build the body when the game shows the kit's character.
+// three.js and the kit's character load now, not with the first screen; a game with its own character never loads them.
+whenGameIsThere(() => {
+  document.documentElement.dataset.gameThere = "1";
+  if (GAME.character !== "nanoterra") return;
+  void import("./body")
+    .then(({ startBody }) => {
+      // The kit's first body first (the game shows a body at once); showBody then gives it the player's own.
+      body = startBody({ record: null, shirt: FREE_LOOK.change.body ?? null });
+      if (body) bodyShows = JSON.stringify([null, FREE_LOOK.change.body ?? null]);
+      showBody();
+    })
+    .catch(() => {
+      // The game keeps its own body.
+    });
+});
 
 // ---- start ----
 
@@ -208,6 +268,7 @@ showInGame();
     // The game still plays without the server; buying waits until it answers.
   }
   testFlag.hidden = !config.testMode;
+  if (config.testMode) demoRecord = recordFromAddress();
   renderAccount();
   shop.refresh();
   showInGame();

@@ -4,7 +4,9 @@ using UnityEngine.InputSystem;
 /// <summary>
 /// The example game: one character on a small island. A tap, a click or the space bar makes it hop.
 /// It is here to show a bought look on a character: the page's line of state gives the body's colour and the hat
-/// (NanoPage.Changed), and the game says back what it shows (the "worn" line). Change or replace all of it.
+/// (NanoPage.Changed), and the game says back what it shows (the "worn" line). When the page gives a body (the
+/// nano133 kit's character: the one a player has on Nanoterra), the game draws that in place of its own (NanoBody.cs).
+/// Change or replace all of it.
 /// </summary>
 public class StarterGame : MonoBehaviour
 {
@@ -14,6 +16,8 @@ public class StarterGame : MonoBehaviour
     Material paint;
     Transform character, head, hatRoot;
     Renderer bodyPaint;
+    Renderer[] ownParts;
+    NanoBody nanoBody;
     Color body = new Color32(0x4a, 0xa8, 0xff, 0xff), hatColor = UnityEngine.Color.white;
     string hat = "none";
     bool sheet;
@@ -32,8 +36,13 @@ public class StarterGame : MonoBehaviour
         head = Part(PrimitiveType.Sphere, character, new Vector3(0, 1.75f, 0), Vector3.one * 0.84f, new Color32(0xff, 0xd9, 0xb3, 0xff)).transform;
         foreach (float x in new[] { -0.2f, 0.2f })
             Part(PrimitiveType.Sphere, head, new Vector3(x, 0.08f, -0.45f), Vector3.one * 0.14f, new Color32(0x22, 0x24, 0x2e, 0xff));
+        ownParts = character.GetComponentsInChildren<Renderer>();
         hatRoot = new GameObject("Hat").transform;
         hatRoot.SetParent(head, false);
+        // The page's body, as tall as the game's own. The kit's character faces +z; this game's faces the camera.
+        nanoBody = NanoBody.Make(character, paint, 2.17f);
+        nanoBody.transform.localRotation = Quaternion.Euler(0, 180, 0);
+        nanoBody.ShownChanged += ShowBody;
 
         var cam = Camera.main;
         if (cam != null)
@@ -94,6 +103,17 @@ public class StarterGame : MonoBehaviour
         }
     }
 
+    /// <summary>The page's body shows, or the game's own does. The hat hangs on the head that shows. Only the drawing changes.</summary>
+    void ShowBody(bool shown)
+    {
+        foreach (var part in ownParts) part.enabled = !shown;
+        // The page gives the middle of the kit's head, which is 0.84 wide: the hats are made for a ball of size 1.
+        hatRoot.SetParent(shown ? nanoBody.Head : head, false);
+        hatRoot.localPosition = Vector3.zero;
+        hatRoot.localRotation = shown ? Quaternion.Euler(0, 180, 0) : Quaternion.identity;
+        hatRoot.localScale = Vector3.one * (shown ? 0.84f : 1f);
+    }
+
     Renderer Part(PrimitiveType shape, Transform parent, Vector3 place, Vector3 size, Color color)
     {
         var part = GameObject.CreatePrimitive(shape);
@@ -115,6 +135,7 @@ public class StarterGame : MonoBehaviour
         hop = Mathf.Max(0, hop + hopSpeed * Time.deltaTime);
         if (hop <= 0) hopSpeed = 0;
         character.position = new Vector3(0, hop, 0);
+        nanoBody.Moves(0, hop > 0, hopSpeed);
         character.rotation = Quaternion.Euler(0, Mathf.Sin(Time.time * 0.8f) * 28f, 0);
     }
 }

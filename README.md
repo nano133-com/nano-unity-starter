@@ -50,7 +50,7 @@ NanoPage.Tell("worn body=ff8a3d hat=cap hatcolor=1c6e4f sheet=0");
 ```
 
 ```ts
-// The page. Its half of the bridge is the kit's: import { tellGame, onGame } from "@nano133/nanoterra/unreal".
+// The page. Its half of the bridge is the kit's: import { tellGame, onGame } from "@nano133/nanoterra/engine".
 // (The path names the first engine that it was made for. The contract is the same for Unity.)
 tellGame("body=ff8a3d hat=cap hatcolor=1c6e4f sheet=0");
 onGame("round", (w) => ({ result: Number(w.result) }), (round) => { /* show it */ });

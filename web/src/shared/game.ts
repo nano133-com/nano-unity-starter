@@ -9,7 +9,7 @@ export const GAME = {
   art: { wide: "/art/wide.jpg", tall: "/art/tall.jpg" },
   // The player's body is the game's own: Unity draws it, and a look gives it a colour and a hat (the line of state,
   // src/shared/looks.ts). The admin's Game tab shows this word.
-  character: "own" as "nanoterra" | "own",
+  character: "nanoterra" as "nanoterra" | "own",
   multiplayer: false,
   regions: ["Global"],
   ages: "18+",
