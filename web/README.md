@@ -305,6 +305,4 @@ computer.
 
 ## Not here
 
-The player's own Nanoterra character (the kit draws it with three.js; this game's character is drawn by Unity, and
-`src/shared/game.ts` says `character: "own"`), the Nanoterra friends window and emotes, passkeys, plays that cost
-money, and the try-on stage of the kit's shop.
+The Nanoterra friends window and emotes, passkeys, plays that cost money, and the try-on stage of the kit's shop.

@@ -34,6 +34,7 @@ Cloudflare
 | `unity/Assets/Plugins/NanoPage`, `unity/Assets/Scripts/NanoPage.cs` | The game's half of the bridge: a browser plugin (`.jslib`) and one C# class | Copy both into your project |
 | `unity/Assets/WebGLTemplates/Nano` | The game's page: a canvas as large as the window, and one fix that Unity 6000.7 needs (see `LEARNED.md`) | Copy the folder |
 | `unity/Assets/Editor/WebBuild.cs` | Makes the Web build from the command line | Copy it |
+| `unity/Assets/Scripts/NanoBody.cs` | Draws the player's Nanoterra character. The kit builds it in the page (`web/src/client/body.ts`), and the game only draws it. | Copy it if your game shows that character |
 | `unity/Assets/Scripts/StarterGame.cs` | The example game: a character on a small island. Tap to hop. | Read how it uses the bridge. Do not copy it. |
 | `web/` | The Cloudflare Worker, and the kit's shop over the game's page | Copy the folder; set its names |
 
@@ -51,7 +52,6 @@ NanoPage.Tell("worn body=ff8a3d hat=cap hatcolor=1c6e4f sheet=0");
 
 ```ts
 // The page. Its half of the bridge is the kit's: import { tellGame, onGame } from "@nano133/nanoterra/engine".
-// (The path names the first engine that it was made for. The contract is the same for Unity.)
 tellGame("body=ff8a3d hat=cap hatcolor=1c6e4f sheet=0");
 onGame("round", (w) => ({ result: Number(w.result) }), (round) => { /* show it */ });
 ```
@@ -74,6 +74,12 @@ On a computer with Unity 6000.7.0f1 and its Web Build Support (the [Unity CLI](h
 
 ```sh
 unity build <this folder>/unity --target WebGL --execute-method WebBuild.Run
+```
+
+Unity's own command line does the same on a computer with no Unity CLI (the editor closed):
+
+```bat
+"C:\Program Files\Unity\Hub\Editor\6000.7.0f1\Editor\Unity.exe" -batchmode -quit -projectPath <this folder>\unity -buildTarget WebGL -executeMethod WebBuild.Run -logFile build.log
 ```
 
 The first build takes about 10 minutes, and a later one 5 to 6. The build is in `unity/Builds/Web`: about 10.6 MB,
