@@ -27,7 +27,7 @@ may be copied there.**
 | `web/looks.json` | The looks: `id`, `name`, `priceUsd`, `change` (`body`, optional `hat` and `hatColor`). A hat is one of the kit's four words: `cap`, `beanie`, `crown`, `tophat`. |
 | `web/src/client/` | The page: `main.ts` (the keys over the canvas, the sheets), `admin.ts` (the admin's panel). The page's half of the bridge is the kit's (`@nano133/nanoterra/engine`). `body.ts` asks the kit for the player's Nanoterra character and hands it to the game (`NanoBody.cs` draws it). |
 | `web/src/worker/` | The server. See "Never change". The shop, both sign-ins and the admin **are the package's**: these files only set them up on this game's tables and settings. `game.ts` serves the Unity build. |
-| `web/src/shared/` | Code for both sides: the looks and the line of state (`looks.ts`), the game's name (`game.ts`), the security headers (`security.ts`). |
+| `web/src/shared/` | Code for both sides: the looks and the line of state (`looks.ts`), the game's name (`game.ts`), the security headers (`security.ts`), the passkey scheme (`scheme.ts`: the owner's passkeys for `/admin`; set the game's own domain in it once, before the first passkey, then never edit it). |
 | `web/migrations/` | The database tables. Add a new numbered file; never edit an applied one. |
 | `web/public/unity/` | A copy of the Unity build (`npm run game` writes it). Never commit it. |
 
