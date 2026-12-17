@@ -7,3 +7,8 @@ node_modules
 /unity/Builds
 /unity/obj
 /unity/UserSettings
+/unity/Data
+/unity/.vsconfig
+/unity/*.csproj
+/unity/*.sln
+*.log

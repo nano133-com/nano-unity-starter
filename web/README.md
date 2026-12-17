@@ -24,8 +24,14 @@ the browser
 the page
   the engine's canvas   (Unity, WebAssembly, one thread)
   the kit's sheets      (the Looks sheet, the pay sheet, the sign-in sheet: over the canvas)
-  the bridge            one line each way (the page's half is the kit's; the game's half is ../unity/Assets/Plugins/NanoPage)
+  the bridge            one line each way (the page's half is the kit's; the game's half is Assets/Plugins/NanoPage of the Unity project)
 ```
+
+**Where the Unity project is.** This folder works in two layouts, and it finds the project itself
+(`scripts/unity-project.mjs`). In a game of your own, this folder is inside the Unity project, beside `Assets`: the
+project is the folder above (`..`), when that folder holds `Assets` and `ProjectSettings`. In the starter, this
+folder is beside the project, which is the folder `unity`: the project is `../unity`. Below, `<project>` is that
+folder.
 
 **Where the build is.** `npm run game` copies Unity's Web build into `public/unity`, and this folder's build copies
 it to `dist/client/unity`. So the game is part of the site's static files: no bucket. One static file of a Worker may
@@ -38,7 +44,7 @@ file inside (`application/wasm`). Cloudflare's static files do not say that, so 
 (`src/worker/game.ts`).
 
 **Why the page is not in this folder's build.** The game's page is the Unity project's own template
-(`../unity/Assets/WebGLTemplates/Nano/index.html`), a file of the Unity build. The Worker adds two lines to it as it
+(`<project>/Assets/WebGLTemplates/Nano/index.html`), a file of the Unity build. The Worker adds two lines to it as it
 goes out (`HTMLRewriter`): the shop's stylesheet and the shop's script, and a nonce on the page's own inline blocks.
 So a new shop needs no new Unity build, and a new Unity build needs no change here.
 
@@ -49,7 +55,7 @@ one addition for the engine: `'wasm-unsafe-eval'` for scripts (`src/shared/secur
 
 ```sh
 npm install
-npm run game        # copies ../unity/Builds/Web (Unity's Web build) into public/unity: a second
+npm run game        # copies <project>/Builds/Web (Unity's Web build) into public/unity: a second
 npm run up          # starts the game's server and keeps it running: it prints the address (http://127.0.0.1:8787)
 npm run down        # stops it
 npm run check       # the type checks, the tests and the build: run it before every commit (under a minute)
@@ -69,8 +75,10 @@ alone still works: it runs in the window, and it ends with it.
 the files of `dist/client`, which only a build writes. A second server of one game gets the next port (8788) and
 shares the local database with the first: keep one.
 
-`../unity/Builds/Web` is the folder that the Unity build makes (`WebBuild.Run`; the top README has the command).
-`npm run game -- --from <folder>` takes a build from another folder, for example one copied from a build computer.
+`npm run game` takes the folder that the Unity build makes (`WebBuild.Run`; the top README has the command):
+`../Builds/Web` in a game of your own (this folder inside the Unity project), and `../unity/Builds/Web` in the
+starter. It prints the folder that it took. `npm run game -- --from <folder>` takes a build from another folder, for
+example one copied from a build computer.
 The build is not in git: it is a build result, and it holds Unity's engine. `npm run build` is two builds: the
 shop's (`vite.config.ts`), then the admin's (`vite.admin.config.ts`) into the same folder. Neither one is the engine's
 build.
@@ -219,7 +227,7 @@ too.
 `looks.json` holds them: an `id`, a `name`, a price in US dollars (`priceUsd`) and a `change` (a `body` colour, an
 optional `hat` and `hatColor`). One look must be free. The page sends the worn look to the game as one line
 (`stateLine` in `src/shared/looks.ts`: the kit's words), and the game paints the body and builds the hat (in the starter:
-`../unity/Assets/Scripts/StarterGame.cs`, `Read`).
+`unity/Assets/Scripts/StarterGame.cs`, `Read`).
 
 A hat is one of the kit's four words: `cap`, `beanie`, `crown`, `tophat`. The list is the kit's
 (`@nano133/nanoterra/looks`), and a game cannot add a word to it. The game's C# decides what shape each word builds,
@@ -295,9 +303,10 @@ Good to know on this computer:
 Never weaken a test to make it pass. The kit's suites are the kit's rules about money and sign-in.
 
 **The tests name no game.** They take the game's name from `src/shared/game.ts`, the looks from `looks.json`, and the
-game's C# from every `.cs` file under `../unity/Assets`. A game that copied this folder changes no test. What
-`test/page.test.ts` asks of that C#: the four words of the page's line and the four hat words, and the line
-`worn body=… hat=… hatcolor=… sheet=…` that the game says back.
+game's C# from every `.cs` file under `<project>/Assets`. A game that copied this folder changes no test. What
+`test/page.test.ts` asks of that C#: the four words of the page's line and the four hat words, each in quotation
+marks, and the pieces of the line `worn body=… hat=… hatcolor=… sheet=…` that the game says back. The top
+`AGENTS.md`, "In a game of your own", has the exact pieces.
 
 ## Sign in from Nanoterra
 

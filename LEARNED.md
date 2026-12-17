@@ -21,7 +21,9 @@ its fix. Read it before a change to the page, the bridge or the build.
 | Unity Hub has no command line. | Hub 4 on Windows is a store package, and it refuses `--headless`. | The Unity CLI (`unity`): `unity install <version> -m webgl`, `unity build`. |
 | `unity projects create` says that it needs a sign-in. | It wants to make a cloud project. | `--no-cloud`. |
 | `unity build --target WebGL` fails. | The web target needs a build method of the project's own. | `--execute-method WebBuild.Run` (`Assets/Editor/WebBuild.cs`). |
-| (Not seen: kept from happening.) A material made in code from a shader that no asset names can be missing in a build. | A build takes only the shaders that an asset of the project uses. | `WebBuild.cs` makes `Assets/Resources/NanoPaint.mat` (URP Simple Lit), and the game loads it by name. |
+| (Not seen: kept from happening.) A material made in code from a shader that no asset names can be missing in a build. | A build takes only the shaders that an asset of the project uses. | `WebBuild.cs` makes `Assets/Resources/NanoPaint.mat` (URP Simple Lit; the built-in pipeline's Standard in a project with no URP), and the game loads it by name. |
+| (Not seen: kept from happening.) A build with Gzip files, or with "Decompression Fallback", does not load from the Worker. | The Worker gives only `.br` files the headers that a browser needs. | `WebBuild.cs` sets Brotli and turns the fallback off before each build. |
+| A C# fault costs a whole build's wait. | The starter had no step that compiles the scripts and builds nothing. | `WebBuild.Check`: the compile alone. 12 to 18 seconds after a project's first call; `error CS` in the log and exit code 1 with a fault. |
 | The disk is nearly full in the middle of the install (19 GB free fell to 3 GB). | The download and the unpacked editor are on the disk at the same time: about 16 GB at the peak, 10 GB after. A project's `Library` is 2.2 GB more. | Have 20 GB free before the install. |
 
 ## Cloudflare

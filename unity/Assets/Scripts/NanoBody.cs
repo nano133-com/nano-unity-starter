@@ -9,6 +9,7 @@ using UnityEngine;
 /// by its two bones and draws.
 ///
 ///   var body = NanoBody.Make(parent, paint, 1.3f);   // 1.3: the height of the kit's first body, in the parent's units
+///                                                    // paint: a lit material with a main colour and a main picture; null: see FindPaint
 ///   body.ShownChanged += shown => ...;               // true: the page's body shows; false: show your own
 ///   body.Moves(speed, inAir, speedUp);               // each frame, in the parent's units a second
 ///   body.Head, body.Hand                             // frames that move with the head and the right hand
@@ -45,6 +46,7 @@ public class NanoBody : MonoBehaviour
 #endif
 
     Material paint;
+    bool noPaint;
     float height = 1.3f, unit = 1f;
     int seen, bones, count;
     Mesh mesh;
@@ -111,6 +113,7 @@ public class NanoBody : MonoBehaviour
         int at = 64;
         int places = at, normals = places + n * 12, colorAt = normals + n * 12, boneAt = colorAt + Pad(n * 4), weightAt = boneAt + Pad(n * 2);
         if (weightAt + Pad(n) > size) return false;
+        if (paint == null && !FindPaint()) return false;
 
         restPlace = new Vector3[n]; restNormal = new Vector3[n]; place = new Vector3[n]; normal = new Vector3[n];
         boneA = new byte[n]; boneB = new byte[n]; weight = new float[n];
@@ -167,6 +170,21 @@ public class NanoBody : MonoBehaviour
     }
 
     static int Pad(int n) { return (n + 3) & ~3; }
+
+    /// <summary>
+    /// The game gave no material (null: for example WebBuild.cs made none). Takes a shader that this build holds, the
+    /// Universal Render Pipeline's or the built-in pipeline's. With neither there is no body: the game keeps its own.
+    /// </summary>
+    bool FindPaint()
+    {
+        if (noPaint) return false;
+        var shader = Shader.Find("Universal Render Pipeline/Simple Lit");
+        if (shader == null) shader = Shader.Find("Standard");
+        if (shader != null) { paint = new Material(shader); return true; }
+        noPaint = true;
+        Debug.LogWarning("NanoBody: no material and no shader to make one from. The page's body does not show.");
+        return false;
+    }
 
     void Pose()
     {

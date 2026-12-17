@@ -12,6 +12,7 @@ import { ADMIN_HTML } from "../src/worker/admin-page";
 import type { Env } from "../src/worker/env";
 import { gamePath, serveGame } from "../src/worker/game";
 import worker from "../src/worker/index";
+import { unityProject } from "../scripts/unity-project.mjs";
 
 const rules = (policy: string) => new Map(policy.split("; ").map((r) => [r.split(" ")[0]!, r.split(" ").slice(1)]));
 
@@ -100,11 +101,14 @@ describe("a game file's answer", () => {
   });
 });
 
-// The game's own C#, whatever its files are named: every .cs file under ../unity/Assets/Scripts, as one text. The
-// tests below name no file of the game, so they hold for a game that copied this folder.
+// The game's own C#, whatever its files are named and wherever they are: every .cs file under the Unity project's
+// Assets, as one text. The project is the folder above this one in a game of the owner's own, and ../unity in the
+// starter (scripts/unity-project.mjs). The tests below name no file of the game, so they hold for a game that copied
+// this folder.
+const project = unityProject();
 const sourceFiles = (dir: string, kind: RegExp): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? sourceFiles(`${dir}/${e.name}`, kind) : kind.test(e.name) ? [`${dir}/${e.name}`] : []));
-const gameCs = () => sourceFiles("../unity/Assets/Scripts", /\.cs$/).map((f) => readFileSync(f, "utf8")).join("\n");
+const gameCs = () => sourceFiles(`${project}/Assets`, /\.cs$/).map((f) => readFileSync(f, "utf8")).join("\n");
 
 describe("the line of state for the game", () => {
   // The game's reader (the starter's: StarterGame.cs) takes these words, and the game's half keeps 255 characters.
@@ -134,7 +138,7 @@ describe("the lines that the game tells the page", () => {
     for (const word of ['"worn body="', '" hat="', '" hatcolor="', '" sheet="']) expect(cs, word).toContain(word);
   });
   it("go through the names that the game's half puts on the window (the kit's page half uses exactly these)", () => {
-    const half = readFileSync("../unity/Assets/Plugins/NanoPage/NanoPage.jslib", "utf8");
+    const half = readFileSync(`${project}/Assets/Plugins/NanoPage/NanoPage.jslib`, "utf8");
     for (const name of ["window.nanoPage", '"nano-game"', '"nano-page"']) expect(half, name).toContain(name);
     const kit = readFileSync("node_modules/@nano133/nanoterra/src/engine/index.ts", "utf8");
     for (const name of ["nanoPage", '"nano-game"', '"nano-page"']) expect(kit, name).toContain(name);

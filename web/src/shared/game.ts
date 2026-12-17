@@ -7,8 +7,11 @@ export const GAME = {
   creator: { name: "Your name" },
   // The two pictures of the listing, in public/art (a wide one and a tall one).
   art: { wide: "/art/wide.jpg", tall: "/art/tall.jpg" },
-  // The player's body is the game's own: Unity draws it, and a look gives it a colour and a hat (the line of state,
-  // src/shared/looks.ts). The admin's Game tab shows this word.
+  // Which body a player has in the game. "nanoterra": the nano133 kit's character, the one that a player has on
+  // Nanoterra; the page builds it (src/client/body.ts) and the game draws it (NanoBody.cs). "own": the game's own
+  // character; the page builds no body (main.ts never loads body.ts), and Unity draws what the game's C# makes.
+  // With both words a look gives the body a colour and a hat (the line of state, src/shared/looks.ts). The admin's
+  // switch "character" starts from this word (gameDefaults in src/worker/admin.ts).
   character: "nanoterra" as "nanoterra" | "own",
   multiplayer: false,
   regions: ["Global"],

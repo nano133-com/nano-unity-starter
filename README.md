@@ -36,7 +36,10 @@ Cloudflare
 | `unity/Assets/Editor/WebBuild.cs` | Makes the Web build from the command line | Copy it |
 | `unity/Assets/Scripts/NanoBody.cs` | Draws the player's Nanoterra character. The kit builds it in the page (`web/src/client/body.ts`), and the game only draws it. | Copy it if your game shows that character |
 | `unity/Assets/Scripts/StarterGame.cs` | The example game: a character on a small island. Tap to hop. | Read how it uses the bridge. Do not copy it. |
-| `web/` | The Cloudflare Worker, and the kit's shop over the game's page | Copy the folder; set its names |
+| `web/` | The Cloudflare Worker, and the kit's shop over the game's page | Copy the folder into your Unity project, beside `Assets`; set its names |
+
+[`AGENTS.md`](AGENTS.md), "In a game of your own", has the whole list: what to copy, what not to copy, what the tests
+ask of the game's C#, and what the first build writes into a project.
 
 ## The bridge: one line each way
 
@@ -85,12 +88,30 @@ Unity's own command line does the same on a computer with no Unity CLI (the edit
 The first build takes about 10 minutes, and a later one 5 to 6. The build is in `unity/Builds/Web`: about 10.6 MB,
 with Brotli applied. The log has one line `WEBBUILD result=Succeeded seconds=… bytes=…`.
 
+Good to know about the `Unity.exe` command:
+
+- **It prints nothing.** Its words go to the log file. Wait until the process ends, then read the log.
+- **A fault in the C# is `error CS` in the log**, with the file and the line, then `Scripts have compiler errors.`
+  Unity then runs no method and makes no build, and the exit code is 1.
+- **A Unity licence must be active on the computer.** Open the Unity Hub and sign in one time.
+- **Web Build Support is installed when the editor's folder holds `Data\PlaybackEngines\WebGLSupport`**
+  (`C:\Program Files\Unity\Hub\Editor\6000.7.0f1\Editor\Data\PlaybackEngines\WebGLSupport`; on our build computer
+  it is there beside `windowsstandalonesupport`, and it holds `WebGLPlayerBuildProgram.exe`). With no Unity CLI, the
+  Unity Hub adds it: Installs, then Add modules for 6000.7.0f1, then Web Build Support.
+- **A compile check with no build.** The same command with `-executeMethod WebBuild.Check` compiles every script for
+  the Web target and writes `WEBBUILD check=ok` into the log. With a fault it writes `error CS` and ends with exit
+  code 1. After a project's first call (about two and a half minutes on our build computer) it takes under 20
+  seconds: run it before the long build.
+- **The material and the compression.** `WebBuild.cs` makes its one material with the Universal Render Pipeline's
+  shader, or with the built-in pipeline's Standard shader in a project that has no URP (only the URP path is tested
+  in a build). It sets Brotli compression before each build, which the Worker needs.
+
 Then the web side (Node 22.12 or newer; any computer):
 
 ```sh
 cd web
 npm install
-npm run game        # copies ../unity/Builds/Web into the site's files
+npm run game        # copies the Unity build (unity/Builds/Web) into the site's files
 npm run check       # the type checks, the tests and the build
 npm run up          # the game on this computer: http://localhost:8787
 ```
