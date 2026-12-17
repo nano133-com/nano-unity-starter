@@ -116,6 +116,8 @@ a rule: every player can type it.
 
 - `<html data-game-loaded>`: the engine has started. `<html data-game-there>`: the game ran its first frame and its
   half of the bridge is on the page; the page's keys show from then on.
+- `<html data-game-body>`: what the game answered for the Nanoterra character, as JSON (`"ok":1` when it took the
+  body). It is the same for every body, so a picture tells which one shows.
 - `<html data-game-worn>`: the newest `worn` line that the game told the page, as JSON. It proves what the character
   shows.
 - The page's own keys are in `#shop-ui`, with the class `shop-key`. The kit's sheets have the kit's own classes

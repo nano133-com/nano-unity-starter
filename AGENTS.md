@@ -179,7 +179,8 @@ body, and a `NanoBody` in the game never shows.
   (`frames: ["hand"]` in `startBody`); the starter does not, so there it stays at the `NanoBody` object's own place.
 - **Which way it faces.** The kit's character faces +z of the `NanoBody` object. The starter's own character faces
   the camera (-z), so `StarterGame.cs` turns the `NanoBody` by 180 degrees round y.
-- **The hat's size.** The starter's hats are made for a head that is a ball of size 1. The kit's head is 0.84 wide.
+- **The hat's size.** The starter's hats are made for a head that is a ball of size 1. The kit's head is 0.84 wide. `Head` grows with the body's
+  height (`NanoBody` scales the whole body), so 0.84 is right at any height.
   `ShowBody` in `StarterGame.cs` moves the hat's root under `Head` with no offset, turned 180 degrees round y, at
   size 0.84, and puts it back under the game's own head at size 1 when the body goes.
 - **`head` in `body.ts`.** The kit puts the head's frame at the top of the head by default (`lift`, 0.3). The starter
