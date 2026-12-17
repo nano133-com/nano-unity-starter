@@ -119,14 +119,17 @@ a rule: every player can type it.
 - `<html data-game-worn>`: the newest `worn` line that the game told the page, as JSON. It proves what the character
   shows.
 - The page's own keys are in `#shop-ui`, with the class `shop-key`. The kit's sheets have the kit's own classes
-  (`n133s-...`): read them from the page, they are not this folder's.
+  (`n133s-...`): read them from the page, they are not this folder's. In the kit's 0.28: a look's key (Wear or Buy)
+  is `.n133s-look:nth-child(n) .n133s-btn`, the offer's second Buy is `.n133s-offer-key`, and a sheet's close key
+  is `.n133s-close`.
 - Wait for `data-game-there` before a click on "Shop". A click before the first frame finds no key.
 - A headless Chrome draws the game with WebGL 2. On a Mac, `--use-angle=metal --enable-gpu` gives it the real GPU.
 
 ### What a player clicks
 
 The Shop key opens the looks, each with its price. Buy on a look shows that look's offer, with a second Buy key. The
-second Buy makes the order and shows the pay screen: in test mode it says "TEST MODE: DO NOT PAY" and has no address.
+second Buy makes the order and shows the pay screen: in test mode it says "TEST MODE: DO NOT PAY" and has no address
+(where the QR code would be, there is a grey blur with the stamp over it).
 A player who is not signed in sees the offer after the first Buy, and the sign-in choices after the second. The
 stamp's words are on two lines in the page's text ("TEST MODE:", then "DO NOT PAY"). The key at the top right shows
 the signed-in player's own address: the pay screen itself has none. The local server reads the XNO price from the

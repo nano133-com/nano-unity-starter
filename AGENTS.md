@@ -216,4 +216,10 @@ the browser's console, as the same part of `web/README.md` shows.
 The page's keys ("Test mode", "Shop", "Sign in") sit at the top right, over the game. **Check that they cover none
 of the game's own words** (a score, a clock), at a phone's width (390) and at a desktop's. A game that draws words
 in the top right corner, or across the top of a narrow screen, must move them in its C#: that needs a Unity build,
-so look before the build.
+so look before the build. The keys reach 58 page pixels down (`web/src/client/style.css`): start the game's words 70
+page pixels down or more. Unity counts device pixels, so multiply by the screen's pixel ratio (`Screen.dpi / 96` in a
+web build). For a signed-in player the third key shows the address and is wider: at a phone's width the keys then
+fill the whole top line, so move the words at the top left too.
+
+The starter's hats (`BuildHat` in `StarterGame.cs`) are made for a character whose face is at -z: the cap's brim is
+at z = -0.5. Turn them for a character that faces another way.
