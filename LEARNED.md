@@ -13,6 +13,7 @@ its fix. Read it before a change to the page, the bridge or the build.
 | The game does not start: the browser says that the `.wasm.br` file is not WebAssembly. | A plain file server gives `Web.wasm.br` with no `Content-Encoding`. | The Worker gives each `.br` file with `Content-Encoding: br` and the type of the file inside (`web/src/worker/game.ts`). The other way is Unity's "Decompression Fallback", which makes the load slower. |
 | A 404 for `/favicon.ico` in the console. | The page names no icon. | An empty icon in the template (`<link rel="icon" href="data:,">`). |
 | A test waited for Unity's loading bar to hide, and it never did. | The default template's bar is not a sign of a started game. | The page sets `<html data-game-loaded>` when `createUnityInstance` is done. |
+| The page's keys (Test mode, Shop, Sign in) cover a game's own words: a clock at the top right, and on a phone the whole top line. | The page draws its keys over the canvas, at the top right; for a signed-in player the third key is wide. | Move the game's words 70 page pixels down or more in its C# (`AGENTS.md`, "Before you say that it works"). It needs a Unity build, so look before the build. |
 
 ## The build
 
