@@ -242,7 +242,8 @@ A private page for the owner: the money, the looks, the sales, the players and t
 kit's admin, used as it is. The wallet of `RECEIVE_ADDRESS` opens it (Berry Wallet or Nautilus), for one day. It
 works on the live address only: a wallet app on a phone cannot reach `localhost`.
 
-- **Two more ways in, after the wallet.** A passkey: the owner signs in with the wallet once, then Settings, "Passkeys", "Add a passkey". It
+- **Two more ways in, after the wallet.** A passkey: the owner signs in with the wallet once, then Settings, "Passkeys", "Add a passkey" (set the
+  game's own domain in `src/shared/scheme.ts` first: "Put it online"). It
   belongs to one address for good, so the owner adds a new one when the game moves to its own domain. "Continue with Nanoterra": the person
   who is signed in at nanoterra.party with a passkey as this game's creator, when `RECEIVE_ADDRESS` is that account's address or a wallet linked
   to it. It shows when the game has `NANOTERRA_CLIENT_ID` and `NANOTERRA_SECRET`, and it trusts Nanoterra with `/admin`, never with the
@@ -269,7 +270,7 @@ The five tabs, for a helper who cannot sign in on this computer:
 |---|---|
 | Home | The setup steps (each "Done" or with "How to fix") until the game can sell; then the money, one To do, the latest sales and the best sellers |
 | Looks | Each look as a tile with its name, its price and its colour, a sheet to change it, and the Draft bar. No Rounds: this game sells no rounds |
-| Sales | "Send back" (each with "I sent it"), each sale, the key "Check payments", and "Payment with no sale" |
+| Sales | "Send back" (each with "I sent it"), each sale, the key "Check payments", and "Payment with no sale" with its key "Check the address" |
 | Players | The looks that each player owns, with a search, filters and Copy |
 | Settings | "Sometimes": the admin's sign-ins and Theme. "Set once": Game switches and Game details (the address, the nodes, the price) |
 
