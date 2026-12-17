@@ -93,7 +93,9 @@ Good to know about the `Unity.exe` command:
 - **It prints nothing.** Its words go to the log file. Wait until the process ends, then read the log.
 - **A fault in the C# is `error CS` in the log**, with the file and the line, then `Scripts have compiler errors.`
   Unity then runs no method and makes no build, and the exit code is 1.
-- **A Unity licence must be active on the computer.** Open the Unity Hub and sign in one time.
+- **A Unity licence must be active on the computer.** Open the Unity Hub and sign in one time. The log of a good
+  command can still hold lines such as `[Licensing::Module] Error: Access token is unavailable` and `LicensingClient
+  has failed validation; ignoring`: they are not a fault. Go by the `WEBBUILD` line.
 - **Web Build Support is installed when the editor's folder holds `Data\PlaybackEngines\WebGLSupport`**
   (`C:\Program Files\Unity\Hub\Editor\6000.7.0f1\Editor\Data\PlaybackEngines\WebGLSupport`; on our build computer
   it is there beside `windowsstandalonesupport`, and it holds `WebGLPlayerBuildProgram.exe`). With no Unity CLI, the

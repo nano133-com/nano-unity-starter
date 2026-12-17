@@ -58,7 +58,7 @@ npm install
 npm run game        # copies <project>/Builds/Web (Unity's Web build) into public/unity: a second
 npm run up          # starts the game's server and keeps it running: it prints the address (http://127.0.0.1:8787)
 npm run down        # stops it
-npm run check       # the type checks, the tests and the build: run it before every commit (under a minute)
+npm run check       # the type checks, the tests and the build: run it before every commit (under a minute on a fast computer; 3 to 4 minutes on our Windows build PC)
 ```
 
 The server prints its address as `http://127.0.0.1:8787` on Windows and as `http://localhost:8787` on a Mac. On

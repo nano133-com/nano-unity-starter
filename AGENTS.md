@@ -210,4 +210,10 @@ corners.
 Run `npm run check` in `web/`. Then look at the game in a browser, as a phone first (portrait and landscape), then a
 tablet, then a desktop: the keys "Shop" and "Sign in" show, "Shop" opens the looks, a look with a Wear key changes
 the character. `<html data-game-worn>` holds what the game says that it shows. `web/README.md`, "Try a look on this
-computer", makes a test player.
+computer", makes a test player. A hat that no look of `looks.json` uses still needs a look: type the page's line in
+the browser's console, as the same part of `web/README.md` shows.
+
+The page's keys ("Test mode", "Shop", "Sign in") sit at the top right, over the game. **Check that they cover none
+of the game's own words** (a score, a clock), at a phone's width (390) and at a desktop's. A game that draws words
+in the top right corner, or across the top of a narrow screen, must move them in its C#: that needs a Unity build,
+so look before the build.
