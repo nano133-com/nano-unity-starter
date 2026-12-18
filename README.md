@@ -7,6 +7,8 @@ A small Unity 6 web game that sells looks (cosmetics) for Nano (XNO) with the na
 
 The money goes straight from the player's wallet to the creator's address. No server holds a key. nano133 takes no cut.
 
+**A live game of ours on this engine:** [Ananos](https://ananos.party). It uses the same kit and takes real Nano.
+
 **What it is good for today:** a Unity 6000.7.0f1 project (URP, the Input System), built for the web on Windows from
 the command line. Another Unity version, and a build made in the editor's window, are not tested.
 
