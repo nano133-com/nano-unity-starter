@@ -122,7 +122,9 @@ reads `<project>/Assets`. Nothing in `web` needs a change for that.
 3. `Assets/Plugins/NanoPage/NanoPage.jslib` is there, and it holds `window.nanoPage`, `"nano-game"` and
    `"nano-page"`. The copied file does.
 
-`NanoPage.cs` and `WebBuild.cs` hold none of the pieces of 1 and 2: the game's own script must.
+`NanoPage.cs` and `WebBuild.cs` hold none of the pieces of 1 and 2: the game's own script must. These cases only read the source for those
+words: they guard no money, progress or account. When a worn look shows in your game, and the game waits while a sheet
+is open, but one of these cases fails, delete that case ("Tests").
 
 **The build list.** `WebBuild.Run` builds the scenes that are on, in the project's build list
 (`ProjectSettings/EditorBuildSettings.asset`: each scene has `enabled: 1` or `enabled: 0`). With no scene on,
@@ -221,17 +223,39 @@ corners.
 - **Test mode.** `TEST_MODE` is `"on"` and `RECEIVE_ADDRESS` is an example address until the creator sets their own.
   Never turn test mode off for them, and never put an address in that they did not give you.
 - **No seed, no secret words, no private key**, in any file or any chat. The game needs none.
-- **The tests.** Never weaken one to make it pass. The kit's suites are the kit's rules about money and sign-in.
+- **The money, sign-in, wallet-key and saved-data tests** ("Tests", below). Never delete or weaken one to make a change
+  pass.
 - **The first lines of the page's script** (`delete WebAssembly.promising; delete WebAssembly.Suspending`). Without
   them the first touch on a phone shows an error (`LEARNED.md`).
 - **`Application.runInBackground = true`** (`NanoPage.cs`, `WebBuild.cs`). Without it the game stops while a sheet
   of the shop is open, and never reads the new look.
 
+## Tests
+
+Write a test only when a fault can lose money, lose a player's progress, or open an account. A look, a layout, words,
+a sound or a new feature gets no test: play the game and look.
+
+- Before a push or a deploy: `npm run check` in `web/`, then play the path that you changed, one time.
+- Add no gate and no browser test script. At most, keep one short script that plays the game.
+- After a change to money, sign-in or saved data, one fresh reviewer (a person, or an assistant that did not write the
+  change) reads the diff.
+- Never delete or weaken a money, sign-in, wallet-key or saved-data test to make a change pass. That holds for a test
+  that you add, and for these in `web/test` (with `helpers.ts` and `wallet.ts`):
+  - all of `kit.test.ts`, `api.test.ts` and `admin.test.ts` (payments, late payments, owned looks, sessions, and who
+    opens `/admin`);
+  - all of `nanoterra.test.ts` (Sign in from Nanoterra) and `scheme.test.ts` (the address that a passkey gives; write
+    new vectors only when you put your own domain in the scheme, once, before the first passkey);
+  - in `page.test.ts`, the cases on the security policy, the security headers and the `/admin` page;
+  - in `listing.test.ts`, the cases on the security headers, the creator's address and test mode.
+- A change that breaks a test that guards none of the three: delete that test, do not repair it. The other cases of
+  `page.test.ts` and `listing.test.ts` (game files, the line of state, the pictures) are of this kind.
+
 ## Before you say that it works
 
-Run `npm run check` in `web/`. Then look at the game in a browser, as a phone first (portrait and landscape), then a
-tablet, then a desktop: the keys "Shop" and "Sign in" show, "Shop" opens the looks, a look with a Wear key changes
-the character. `<html data-game-worn>` holds what the game says that it shows. `web/README.md`, "Try a look on this
+Run `npm run check` in `web/`. Then play the path that you changed in a browser, one time, at a phone's size first.
+When the change reaches them, see that the keys "Shop" and "Sign in" show, that "Shop" opens the looks, and that a look
+with a Wear key changes the character. Look at a tablet's and a desktop's size only when you changed the layout.
+`<html data-game-worn>` holds what the game says that it shows. `web/README.md`, "Try a look on this
 computer", makes a test player. A hat that no look of `looks.json` uses still needs a look: type the page's line in
 the browser's console, as the same part of `web/README.md` shows.
 
