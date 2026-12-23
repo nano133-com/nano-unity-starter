@@ -26,7 +26,7 @@ may be copied there.**
 | `unity/Builds/`, `unity/Library/` | Build results. Never commit them. "In a game of your own" lists what else Unity writes. |
 | `web/` | The Worker and the page's shop. Its own README says how it fits together. |
 | `web/looks.json` | The looks: `id`, `name`, `priceUsd`, `change` (`body`, optional `hat` and `hatColor`). A hat is one of the kit's four words: `cap`, `beanie`, `crown`, `tophat`. |
-| `web/src/client/` | The page: `main.ts` (the keys over the canvas, the sheets), `admin.ts` (the admin's panel). The page's half of the bridge is the kit's (`@nano133/nanoterra/engine`). `body.ts` asks the kit for the player's Nanoterra character and hands it to the game (`NanoBody.cs` draws it). |
+| `web/src/client/` | The page: `main.ts` (the keys over the canvas, the sheets), `pad.ts` (a game controller on those keys and sheets), `admin.ts` (the admin's panel). The page's half of the bridge is the kit's (`@nano133/nanoterra/engine`). `body.ts` asks the kit for the player's Nanoterra character and hands it to the game (`NanoBody.cs` draws it). |
 | `web/src/worker/` | The server. See "Never change". The shop, both sign-ins and the admin **are the package's**: these files only set them up on this game's tables and settings. `game.ts` serves the Unity build. |
 | `web/src/shared/` | Code for both sides: the looks and the line of state (`looks.ts`), the game's name (`game.ts`), the security headers (`security.ts`), the passkey scheme (`scheme.ts`: the owner's passkeys for `/admin`; set the game's own domain in it once, before the first passkey, then never edit it). |
 | `web/migrations/` | The database tables. Add a new numbered file; never edit an applied one. |
@@ -152,6 +152,27 @@ files, the material and `ProjectSettings.asset`.
 started on the same project with no `-buildTarget` (batch mode, a method that prints
 `EditorUserBuildSettings.activeBuildTarget`) said `WebGL`, in 12 seconds, with no new import. We did not open the
 editor's window on that project, so what the window does at its next start is not known here.
+
+## A game controller
+
+Two programs read the same controller: the engine in play, and the page (the kit's `listenPad`, `web/src/client/pad.ts`)
+for its keys and its sheets.
+
+- **In the game**, use the Input System, as `StarterGame.cs` does. `Gamepad.current` is null until the player presses
+  a button, so test it first. The names are by place: `buttonSouth` is the lower button (A on an Xbox pad, the cross
+  on a PlayStation one), and `leftStick.ReadValue()` is a stick (the starter reads none).
+- **While the page's line says `sheet=1`, act on no button and no stick.** The engine still reads the controller then:
+  the player moves the focus with it. The starter's `Update` ends at once while a sheet is open; `Time.timeScale = 0`
+  alone does not stop an `Update`.
+- **The press that closes a sheet is not the game's.** The engine reads the same press. So the page says `sheet=0`
+  only when the button is up again, and a tenth of a second later (`watchSheets` in `pad.ts`). The game needs no check
+  of its own. In our Unreal starter, whose page is the same, the A on the Shop's close key also made the character
+  jump 8 times of 10 without this wait. With Unity we saw no such hop, with it or without it. Keep it.
+- **`Start` is the page's.** It opens the keys at the top, and the game waits (`sheet=1`). Give it no use in the game.
+- **A screen that you add over the game is a sheet too.** Call `sheetOpened({ root, back })` of
+  `@nano133/nanoterra/input` when it shows, and the function that it gives when it goes. Then a controller moves in
+  it, B closes it, and the game waits: the page counts the sheets (`sheetsOpen`), and no flag of yours is needed.
+- A browser shows a controller to a page only after a press on it. Say "press a button", never "move the stick".
 
 ## The player's character
 

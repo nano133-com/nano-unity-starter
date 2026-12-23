@@ -9,8 +9,11 @@ The money goes straight from the player's wallet to the creator's address. No se
 
 **A live game of ours on this engine:** [Ananos](https://ananos.party). It uses the same kit and takes real Nano.
 
-**What it is good for today:** a Unity 6000.7.0f1 project (URP, the Input System), built for the web on Windows from
-the command line. Another Unity version, and a build made in the editor's window, are not tested.
+**What it is good for today:** a Unity 6000.7.0f1 project (URP, the Input System), built for the web on Windows or
+macOS from the command line. Another Unity version, and a build made in the editor's window, are not tested.
+
+**A game controller** was checked with a stand-in (a script in place of the browser's pad), in Chrome 159 and in
+Playwright's WebKit. Not checked: a real controller, and Safari itself.
 
 **What went wrong while we built it, and each fix:** [`LEARNED.md`](LEARNED.md).
 
@@ -37,7 +40,7 @@ Cloudflare
 | `unity/Assets/WebGLTemplates/Nano` | The game's page: a canvas as large as the window, and one fix that Unity 6000.7 needs (see `LEARNED.md`) | Copy the folder |
 | `unity/Assets/Editor/WebBuild.cs` | Makes the Web build from the command line | Copy it |
 | `unity/Assets/Scripts/NanoBody.cs` | Draws the player's Nanoterra character. The kit builds it in the page (`web/src/client/body.ts`), and the game only draws it. | Copy it if your game shows that character |
-| `unity/Assets/Scripts/StarterGame.cs` | The example game: a character on a small island. Tap to hop. | Read how it uses the bridge. Do not copy it. |
+| `unity/Assets/Scripts/StarterGame.cs` | The example game: a character on a small island. Tap to hop, or press A on a controller. | Read how it uses the bridge. Do not copy it. |
 | `web/` | The Cloudflare Worker, and the kit's shop over the game's page | Copy the folder into your Unity project, beside `Assets`; set its names |
 
 [`AGENTS.md`](AGENTS.md), "In a game of your own", has the whole list: what to copy, what not to copy, what the tests
@@ -72,6 +75,12 @@ Two rules keep this safe:
 The game keeps running while a sheet is open (`Application.runInBackground`), and it stops its own clock while the
 line says `sheet=1`: a player who reads the shop loses nothing.
 
+**A game controller** works. In play the engine reads it (the Input System's `Gamepad.current`, `StarterGame.cs`: A
+makes the character hop). On the page the kit reads it (`web/src/client/pad.ts`): Start opens the keys at the top and
+the game waits, the D-pad or the left stick moves along them, A presses one, and B goes back, in the shop and the
+sign-in too. The press that closes a sheet does not act in the game: the page says `sheet=0` when the button is up
+again (`AGENTS.md`, "A game controller").
+
 ## Build it
 
 On a computer with Unity 6000.7.0f1 and its Web Build Support (the [Unity CLI](https://unity.com) installs both:
@@ -87,7 +96,11 @@ Unity's own command line does the same on a computer with no Unity CLI (the edit
 "C:\Program Files\Unity\Hub\Editor\6000.7.0f1\Editor\Unity.exe" -batchmode -quit -projectPath <this folder>\unity -buildTarget WebGL -executeMethod WebBuild.Run -logFile build.log
 ```
 
-The first build takes about 10 minutes, and a later one 5 to 6. The build is in `unity/Builds/Web`: about 10.6 MB,
+On macOS the program is `/Applications/Unity/Hub/Editor/6000.7.0f1/Unity.app/Contents/MacOS/Unity`, with the same
+parameters.
+
+The first build takes about 10 minutes, and a later one 5 to 6 (on an Apple silicon Mac: 73 seconds for the first
+call of `WebBuild.Check`, then 3 minutes for the build). The build is in `unity/Builds/Web`: about 10.6 MB,
 with Brotli applied. The log has one line `WEBBUILD result=Succeeded seconds=… bytes=…`.
 
 Good to know about the `Unity.exe` command:

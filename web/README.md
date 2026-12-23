@@ -118,10 +118,14 @@ a rule: every player can type it.
   half of the bridge is on the page; the page's keys show from then on.
 - `<html data-game-body>`: what the game answered for the Nanoterra character, as JSON (`"ok":1` when it took the
   body). It is the same for every body, so a picture tells which one shows.
+- `<html data-bar="1">`: a controller's Start opened the page's keys, and the game waits. `<html data-n133-input="pad">`:
+  the controller was the last input (the kit sets it). A program has no controller: put one mapped pad in place of
+  `navigator.getGamepads` before the page loads, then dispatch `gamepadconnected`. Change its `timestamp` every few
+  milliseconds, as a real one does: Unity reads nothing from it otherwise (the top `LEARNED.md`).
 - `<html data-game-worn>`: the newest `worn` line that the game told the page, as JSON. It proves what the character
   shows.
 - The page's own keys are in `#shop-ui`, with the class `shop-key`. The kit's sheets have the kit's own classes
-  (`n133s-...`): read them from the page, they are not this folder's. In the kit's 0.28: a look's key (Wear or Buy)
+  (`n133s-...`): read them from the page, they are not this folder's. In the kit's 0.31: a look's key (Wear or Buy)
   is `.n133s-look:nth-child(n) .n133s-btn`, the offer's second Buy is `.n133s-offer-key`, and a sheet's close key
   is `.n133s-close`.
 - Wait for `data-game-there` before a click on "Shop". A click before the first frame finds no key.

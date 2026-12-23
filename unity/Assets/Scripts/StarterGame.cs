@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// The example game: one character on a small island. A tap, a click or the space bar makes it hop.
+/// The example game: one character on a small island. A tap, a click, the space bar or A on a controller makes it hop.
 /// It is here to show a bought look on a character: the page's line of state gives the body's colour and the hat
 /// (NanoPage.Changed), and the game says back what it shows (the "worn" line). When the page gives a body (the
 /// nano133 kit's character: the one a player has on Nanoterra), the game draws that in place of its own (NanoBody.cs).
@@ -130,6 +130,8 @@ public class StarterGame : MonoBehaviour
     {
         if (sheet) return;
         bool pressed = (Pointer.current != null && Pointer.current.press.wasPressedThisFrame) || (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame);
+        // A controller's lower button (A on an Xbox pad). The page's sheets use it too; while one is open, this game waits.
+        if (Gamepad.current != null && Gamepad.current.buttonSouth.wasPressedThisFrame) pressed = true;
         if (pressed && hop <= 0) hopSpeed = 5.5f;
         hopSpeed -= 16f * Time.deltaTime;
         hop = Mathf.Max(0, hop + hopSpeed * Time.deltaTime);
