@@ -208,10 +208,12 @@ run the check one more time before you save the file in the history.
 
 A change to the web side alone needs only `npm run deploy`: no Unity build.
 
-The game works on the free `workers.dev` address. The Workers Free plan gives an account 5 timed jobs (cron triggers).
-With none left, the deploy says so after it deployed the Worker: a red `ERROR` (code 10072) near its end, then one
-line about a log file, and exit code 1. The game is online all the same. Write `"crons": []` in `wrangler.jsonc` (and
-correct the comment above it), deploy again, and use "Check payments" in the admin's Sales tab.
+The game works on the free `workers.dev` address. The Workers Free plan gives an account 5 timed jobs (cron
+triggers), so the starter asks for none: `"crons": []` in `wrangler.jsonc`. A payment is found while the pay screen
+is open, when anyone opens the game, and by "Check payments" in the admin's Sales tab: each only until 75 minutes after
+the order's start. With a free cron trigger in your account, write `["*/10 * * * *"]` there: the Worker then looks for
+payments every 10 minutes too. A deploy that asks for a timed job in an account with none left ends with a red `ERROR`
+(code 10072) and exit code 1, after it deployed the Worker.
 
 To check the live game: `/api/config` must say `"testMode": true` and the page must show the red "Test mode" mark
 until the creator turns test mode off. The pay screen opens only for a signed-in player, and `npm run player` makes a

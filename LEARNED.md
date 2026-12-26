@@ -34,4 +34,4 @@ its fix. Read it before a change to the page, the bridge or the build.
 | What we saw | Cause | Fix |
 |---|---|---|
 | The old page for about a minute after a deploy. | Cloudflare keeps its packed copy of a static file for a short time. | Wait, then load again. |
-| The deploy ends with a red error about cron triggers (code 10072). | The Workers Free plan gives an account 5 timed jobs. | `"crons": []` in `wrangler.jsonc`; payments are found while the pay screen is open, and by "Check payments" in the admin. |
+| The deploy ends with a red error about cron triggers (code 10072). | The Workers Free plan gives an account 5 timed jobs. | `"crons": []` in `wrangler.jsonc`; payments are found while the pay screen is open, when anyone opens the game, and by "Check payments" in the admin, each only until 75 minutes after the order's start. |
