@@ -167,7 +167,7 @@ for its keys and its sheets.
   the player moves the focus with it. The starter's `Update` ends at once while a sheet is open; `Time.timeScale = 0`
   alone does not stop an `Update`.
 - **The press that closes a sheet is not the game's.** The engine reads the same press. So the page says `sheet=0`
-  only when the button is up again, and a tenth of a second later (`watchSheets` in `pad.ts`). The game needs no check
+  only when the button is up again, and a tenth of a second later (the kit's `gameWaits()`, in `main.ts`). The game needs no check
   of its own. In our Unreal starter, whose page is the same, the A on the Shop's close key also made the character
   jump 8 times of 10 without this wait. With Unity we saw no such hop, with it or without it. Keep it.
 - **`Start` is the page's.** It opens the keys at the top, and the game waits (`sheet=1`). Give it no use in the game.
