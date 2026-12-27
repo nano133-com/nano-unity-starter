@@ -123,7 +123,7 @@ Good to know about the `Unity.exe` command:
   shader, or with the built-in pipeline's Standard shader in a project that has no URP (only the URP path is tested
   in a build). It sets Brotli compression before each build, which the Worker needs.
 
-Then the web side (Node 22.12 or newer; any computer):
+Then the web side (Node 22.19 or newer; any computer):
 
 ```sh
 cd web
@@ -135,6 +135,18 @@ npm run up          # the game on this computer: http://localhost:8787
 
 [`web/README.md`](web/README.md) has the rest: a test player, how to put the game online, how to sell for real, the
 admin.
+
+## An older copy of this starter
+
+A game made from an older copy of this starter does not get new tool versions by itself. Vite 8.3.0 to 8.3.6 has a
+critical fault in its development server ([GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7)). In `web/`, run this line, then
+`npm run check`, then deploy:
+
+```sh
+npm install -D --save-exact vite@8.3.8 wrangler@4.177.0 miniflare@5.20261217.1 @cloudflare/workers-types@5.20261217.1
+```
+
+Wrangler 4.177.0 needs Node 22.19 or newer.
 
 ## Licence
 
