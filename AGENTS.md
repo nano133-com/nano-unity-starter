@@ -223,6 +223,9 @@ corners.
 - **Test mode.** `TEST_MODE` is `"on"` and `RECEIVE_ADDRESS` is an example address until the creator sets their own.
   Never turn test mode off for them, and never put an address in that they did not give you.
 - **No seed, no secret words, no private key**, in any file or any chat. The game needs none.
+- **The Nanoterra secret.** "Connect my game" keeps it in D1 (`meta`, row `nanoterra-pair`); set by hand it is a Cloudflare
+  secret. Never print, show or copy it, and never log `env` after `withNanoterraPair`. That call comes before anything
+  reads the two settings (`web/src/worker/index.ts`): keep it so.
 - **The money, sign-in, wallet-key and saved-data tests** ("Tests", below). Never delete or weaken one to make a change
   pass.
 - **The first lines of the page's script** (`delete WebAssembly.promising; delete WebAssembly.Suspending`). Without
