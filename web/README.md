@@ -66,10 +66,10 @@ Windows it listens on `127.0.0.1` only (IPv4), so a program that forwards a port
 `localhost`. In a browser on the same computer both addresses open the game.
 
 `npm run up` runs `npm run dev` (the build of the shop and the admin, the local database's tables, the Worker) as a
-process of its own: it still runs after the command window, or the AI helper, that started it ends. It stops this
-game's older server first, so there is one server and it has the newest build. Its output is in
-`.wrangler/dev-server.log`. `npm run down -- --port 8787` stops a server that another window started. `npm run dev`
-alone still works: it runs in the window, and it ends with it.
+process of its own: it still runs after the command window, or the AI helper, that started it ends. It stops this game's
+older server first, so there is one server and it has the newest build. Its output is in `.wrangler/dev-server.log`.
+`npm run down -- --port 8787` stops the server on that port, also one that another window started. Use it only when that
+server is this game's. `npm run dev` alone still works: it runs in the window, and it ends with it.
 
 **After `npm run game`, `npm run build` or `npm run check`, start the server again (`npm run up`).** The server gives
 the files of `dist/client`, which only a build writes. A second server of one game gets the next port (8788) and
@@ -125,7 +125,7 @@ a rule: every player can type it.
 - `<html data-game-worn>`: the newest `worn` line that the game told the page, as JSON. It proves what the character
   shows.
 - The page's own keys are in `#shop-ui`, with the class `shop-key`. The kit's sheets have the kit's own classes
-  (`n133s-...`): read them from the page, they are not this folder's. In the kit's 0.31: a look's key (Wear or Buy)
+  (`n133s-...`): read them from the page, they are not this folder's. In the kit's 0.41: a look's key (Wear or Buy)
   is `.n133s-look:nth-child(n) .n133s-btn`, the offer's second Buy is `.n133s-offer-key`, and a sheet's close key
   is `.n133s-close`.
 - Wait for `data-game-there` before a click on "Shop". A click before the first frame finds no key.
